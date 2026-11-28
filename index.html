@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bem vindo a Descendentes — Portal RPG</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script src="https://cdn.tailwindcss.com/"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com/" />
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
     <script>
@@ -1842,14 +1842,11 @@
     </script>
 
     <script type="module">
-        // Import the functions you need from the SDKs you need
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
         import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-        // Your web app's Firebase configuration
         const firebaseConfig = {
-            apiKey: "AIzaSyCsTBxlZuGKqu5gmnqEtq3wA2qPYlI-Lt8",
+            apiKey: "AIzaSyCsTBxlZuGKup5gmnqEtq3wA2qPYpI-Lt8",
             authDomain: "bem-vindo-colegio-auradon.firebaseapp.com",
             projectId: "bem-vindo-colegio-auradon",
             storageBucket: "bem-vindo-colegio-auradon.firebasestorage.app",
@@ -1858,56 +1855,47 @@
             measurementId: "G-EL47BPGP3J"
         };
 
-        // Initialize Firebase
         const app = initializeApp(firebaseConfig);
-        try { getAnalytics(app); } catch (e) {}
         const db = getFirestore(app);
         const portalDocRef = doc(db, "portal_rpg", "estado_global");
+        let firebaseReady = false;
 
-        window.__savePortalToFirebase = async function(snapshot) {
+        window.__savePortalToFirebase = async (snapshot) => {
+            if (!firebaseReady) return;
             try {
-                await setDoc(portalDocRef, snapshot, { merge: false });
-                if (typeof updateSyncBadge === "function") {
-                    updateSyncBadge("Sincronizado em Tempo Real (Firebase)", true);
-                }
+                await setDoc(portalDocRef, snapshot);
+                if (typeof updateSyncBadge === "function") updateSyncBadge("Sincronizado com o portal", true);
             } catch (err) {
-                if (typeof updateSyncBadge === "function") {
-                    updateSyncBadge("Modo Local (Verifique Regras do Firestore)", false);
-                }
+                console.error("Falha ao salvar portal no Firestore:", err);
+                if (typeof updateSyncBadge === "function") updateSyncBadge("Erro ao salvar — verifique regras do Firestore", false);
             }
         };
 
         try {
             const initialSnap = await getDoc(portalDocRef);
-            if (initialSnap.exists() && typeof applySharedSnapshot === "function") {
-                applySharedSnapshot(initialSnap.data());
+            if (initialSnap.exists()) {
+                if (typeof applySharedSnapshot === "function") applySharedSnapshot(initialSnap.data());
             } else if (typeof serializeSharedSnapshot === "function") {
-                await setDoc(portalDocRef, serializeSharedSnapshot(), { merge: false });
+                await setDoc(portalDocRef, serializeSharedSnapshot());
             }
-            if (typeof updateSyncBadge === "function") {
-                updateSyncBadge("Sincronizado em Tempo Real (Firebase)", true);
-            }
-        } catch (err) {
-            if (typeof updateSyncBadge === "function") {
-                updateSyncBadge("Modo Local (Ative o Firestore no Console)", false);
-            }
-        }
+            firebaseReady = true;
+            if (typeof updateSyncBadge === "function") updateSyncBadge("Conectado — sincronização ativa", true);
 
-        onSnapshot(portalDocRef, (snap) => {
-            if (!snap.exists()) return;
-            const remoteData = snap.data();
-            if (typeof applySharedSnapshot === "function") {
-                applySharedSnapshot(remoteData);
-            }
-            if (typeof updateSyncBadge === "function") {
-                updateSyncBadge("Sincronizado em Tempo Real (Firebase)", true);
-            }
-        }, () => {
-            if (typeof updateSyncBadge === "function") {
-                updateSyncBadge("Modo Local (Verifique Regras do Firestore)", false);
-            }
-        });
+            onSnapshot(portalDocRef, (snap) => {
+                if (!snap.exists()) return;
+                if (typeof applySharedSnapshot === "function") applySharedSnapshot(snap.data());
+                if (typeof updateSyncBadge === "function") updateSyncBadge("Conectado — sincronização ativa", true);
+            }, (err) => {
+                console.error("Erro no listener do Firestore:", err);
+                if (typeof updateSyncBadge === "function") updateSyncBadge("Erro de leitura — verifique regras do Firestore", false);
+            });
+        } catch (err) {
+            console.error("Firebase não inicializou:", err);
+            firebaseReady = false;
+            if (typeof updateSyncBadge === "function") updateSyncBadge("Offline / Firebase não configurado", false);
+        }
     </script>
 </body>
 </html>
-```[cite: 1]
+
+
