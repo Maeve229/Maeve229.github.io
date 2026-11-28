@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bem vindo a Descendentes — Portal RPG</title>
-    <script src="https://cdn.tailwindcss.com/"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com/" />
-    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
     <script>
@@ -92,20 +92,18 @@
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+                    <button type="button" onclick="exportDataToFile()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 transition shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-rotate text-sm"></i>
+                        <span>🔄 Atualizar & Salvar Alterações</span>
+                    </button>
+                    <label title="Carregar arquivo baixado" class="px-3 py-2 rounded-xl text-xs font-bold bg-purple-900/80 hover:bg-purple-800 text-amber-300 border border-amber-400/30 transition cursor-pointer flex items-center gap-1.5">
+                        <i class="fa-solid fa-upload"></i> Carregar Backup
+                        <input type="file" accept=".json" onchange="importDataFromFile(event)" class="hidden" />
+                    </label>
                     <button id="admin-toggle-btn" type="button" onclick="toggleAdminAuth()" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-2 bg-purple-950/80 text-purple-200 border-purple-600/50 hover:border-amber-400">
                         <i id="admin-lock-icon" class="fa-solid fa-lock"></i>
-                        <span id="admin-status-label">Modo Jogador (Admin Bloqueado)</span>
+                        <span id="admin-status-label">Modo Jogador</span>
                     </button>
-                    <div class="glass-card rounded-xl px-3.5 py-2 text-xs flex items-center gap-2 border border-purple-700/50">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span class="text-purple-200">Canon Ocupados:</span>
-                        <strong id="header-canon-count" class="text-auradon-gold">0/25</strong>
-                    </div>
-                    <div class="glass-card rounded-xl px-3.5 py-2 text-xs flex items-center gap-2 border border-purple-700/50">
-                        <i class="fa-solid fa-id-card text-purple-300"></i>
-                        <span class="text-purple-200">Fichas Aprovadas:</span>
-                        <strong id="header-oc-count" class="text-amber-300">0</strong>
-                    </div>
                     <button id="group-rules-icon-btn" type="button" onclick="openGroupRulesModal()" title="Ficha de Regras do Grupo" class="w-10 h-10 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/40 flex items-center justify-center transition shadow">
                         <i class="fa-solid fa-clipboard-list text-base"></i>
                     </button>
@@ -455,10 +453,11 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="toggleAdminAuth()" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">Alternar Modo Admin</button>
                     <button type="button" onclick="changeAdminPin()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-950 text-purple-200 border border-purple-700/60">Alterar PIN</button>
-                    <span id="sync-status-badge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-950 text-amber-300 border border-amber-400/30">
-                        <i class="fa-solid fa-rotate mr-1"></i> Conectando ao Firebase...
-                    </span>
+                    <button type="button" onclick="resetAllData()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-500/40 transition">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Limpar Dados Locais
+                    </button>
                 </div>
+
                 <form onsubmit="handleBanUserSubmit(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-purple-950/50 p-4 rounded-xl border border-purple-800/60">
                     <input id="ban-username-input" type="text" required placeholder="Nome exato do jogador a banir" class="px-3.5 py-2 rounded-xl bg-purple-950/90 border border-purple-700/70 text-xs sm:text-sm text-white focus:outline-none focus:border-rose-400" />
                     <input id="ban-reason-input" type="text" placeholder="Motivo do banimento (opcional)" class="px-3.5 py-2 rounded-xl bg-purple-950/90 border border-purple-700/70 text-xs sm:text-sm text-white focus:outline-none focus:border-rose-400" />
@@ -641,77 +640,6 @@
         ];
 
         const STORAGE_KEY = "bem_vindo_a_descendentes_state_v2";
-        let isApplyingRemoteState = false;
-        let firestoreSaveTimer = null;
-
-        function updateSyncBadge(text, isOnline = false) {
-            const badge = document.getElementById("sync-status-badge");
-            if (!badge) return;
-            badge.className = isOnline
-                ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-400/40"
-                : "px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-950 text-amber-300 border border-amber-400/30";
-            badge.innerHTML = `<i class="fa-solid ${isOnline ? "fa-globe" : "fa-hard-drive"} mr-1"></i> ${escapeHtml(text)}`;
-        }
-
-        function serializeSharedSnapshot() {
-            return {
-                canonClaims: state.canonClaims || {},
-                canonProfiles: state.canonProfiles || {},
-                dormitoryAssignments: state.dormitoryAssignments || { girls: [], boys: [] },
-                ocs: state.ocs || [],
-                sceneTurns: state.sceneTurns || {},
-                events: state.events || [],
-                doubts: state.doubts || [],
-                bannedUsers: state.bannedUsers || {},
-                updatedAt: Date.now()
-            };
-        }
-
-        function applySharedSnapshot(remoteData) {
-            if (!remoteData || typeof remoteData !== "object") return false;
-            isApplyingRemoteState = true;
-            try {
-                if (remoteData.canonClaims && typeof remoteData.canonClaims === "object") state.canonClaims = remoteData.canonClaims;
-                if (remoteData.canonProfiles && typeof remoteData.canonProfiles === "object") state.canonProfiles = remoteData.canonProfiles;
-                if (remoteData.dormitoryAssignments && typeof remoteData.dormitoryAssignments === "object") {
-                    state.dormitoryAssignments = {
-                        girls: Array.isArray(remoteData.dormitoryAssignments.girls) ? remoteData.dormitoryAssignments.girls : [],
-                        boys: Array.isArray(remoteData.dormitoryAssignments.boys) ? remoteData.dormitoryAssignments.boys : []
-                    };
-                }
-                if (Array.isArray(remoteData.ocs)) state.ocs = remoteData.ocs;
-                if (remoteData.sceneTurns && typeof remoteData.sceneTurns === "object") state.sceneTurns = remoteData.sceneTurns;
-                if (Array.isArray(remoteData.events)) {
-                    state.events = remoteData.events.filter(e => e.id !== "evt-1" && e.title !== "BAILE DE BOAS-VINDAS");
-                }
-                if (Array.isArray(remoteData.doubts)) state.doubts = remoteData.doubts;
-                if (remoteData.bannedUsers && typeof remoteData.bannedUsers === "object") state.bannedUsers = remoteData.bannedUsers;
-
-                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-
-                populateProgenitorsDropdown();
-                renderCanonGrid();
-                renderOcs();
-                renderActiveScene();
-                renderEvents();
-                renderDoubts();
-                renderAdminPanel();
-                checkBanScreen();
-                return true;
-            } finally {
-                isApplyingRemoteState = false;
-            }
-        }
-
-        function scheduleFirestorePush() {
-            if (isApplyingRemoteState) return;
-            if (firestoreSaveTimer) clearTimeout(firestoreSaveTimer);
-            firestoreSaveTimer = setTimeout(async () => {
-                if (typeof window.__savePortalToFirebase === "function") {
-                    await window.__savePortalToFirebase(serializeSharedSnapshot());
-                }
-            }, 250);
-        }
 
         function safeParseJSON(raw, fallback) { try { return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; } }
         function createInitialState() {
@@ -739,7 +667,7 @@
         if (state.events && state.events.some(e => e.id === "evt-1" || e.title === "BAILE DE BOAS-VINDAS")) {
             state.events = state.events.filter(e => e.id !== "evt-1" && e.title !== "BAILE DE BOAS-VINDAS");
             if (state.selectedEventId === "evt-1") state.selectedEventId = "";
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            saveState();
         }
 
         if (!state.canonProfiles || typeof state.canonProfiles !== "object") state.canonProfiles = {};
@@ -751,7 +679,61 @@
 
         function saveState() {
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-            scheduleFirestorePush();
+        }
+
+        function exportDataToFile() {
+            saveState();
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+            const dlAnchorElem = document.createElement("a");
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", `portal_rpg_dados_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(dlAnchorElem);
+            dlAnchorElem.click();
+            dlAnchorElem.remove();
+            showToast("Backup baixado com sucesso!", "success");
+        }
+
+        function importDataFromFile(event) {
+            const fileReader = new FileReader();
+            const file = event.target.files[0];
+            if (!file) return;
+
+            fileReader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && typeof parsed === "object") {
+                        state = { ...createInitialState(), ...parsed };
+                        saveState();
+                        populateProgenitorsDropdown();
+                        renderCanonGrid();
+                        renderOcs();
+                        renderActiveScene();
+                        renderEvents();
+                        renderDoubts();
+                        renderAdminPanel();
+                        checkBanScreen();
+                        showToast("Dados do portal atualizados!", "success");
+                    }
+                } catch (err) {
+                    showToast("Erro ao ler o arquivo selecionado.", "error");
+                }
+            };
+            fileReader.readAsText(file);
+        }
+
+        async function resetAllData() {
+            const confirmReset = await openModal({
+                title: "⚠️ Zerar Portal RPG",
+                messageHtml: "Tem certeza de que deseja apagar todas as fichas, cenas e eventos do navegador?",
+                confirmText: "Sim, Limpar Tudo",
+                showCancel: true
+            });
+            if (confirmReset) {
+                localStorage.removeItem(STORAGE_KEY);
+                state = createInitialState();
+                saveState();
+                location.reload();
+            }
         }
 
         function showToast(msg, type = "info") {
@@ -1063,7 +1045,7 @@
             const icon = document.getElementById("admin-lock-icon");
             const label = document.getElementById("admin-status-label");
             if (icon) icon.className = unlocked ? "fa-solid fa-lock-open text-amber-300" : "fa-solid fa-lock";
-            if (label) label.textContent = unlocked ? "Modo Admin Ativo" : "Modo Jogador (Admin Bloqueado)";
+            if (label) label.textContent = unlocked ? "Modo Admin Ativo" : "Modo Jogador";
             renderAdminPanel();
             renderOcs();
         }
@@ -1840,62 +1822,5 @@
             switchTab(state.activeTab || "lore");
         });
     </script>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyCsTBxlZuGKup5gmnqEtq3wA2qPYpI-Lt8",
-            authDomain: "bem-vindo-colegio-auradon.firebaseapp.com",
-            projectId: "bem-vindo-colegio-auradon",
-            storageBucket: "bem-vindo-colegio-auradon.firebasestorage.app",
-            messagingSenderId: "1092314990057",
-            appId: "1:1092314990057:web:da969a37a8daf9d87ef778",
-            measurementId: "G-EL47BPGP3J"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const portalDocRef = doc(db, "portal_rpg", "estado_global");
-        let firebaseReady = false;
-
-        window.__savePortalToFirebase = async (snapshot) => {
-            if (!firebaseReady) return;
-            try {
-                await setDoc(portalDocRef, snapshot);
-                if (typeof updateSyncBadge === "function") updateSyncBadge("Sincronizado com o portal", true);
-            } catch (err) {
-                console.error("Falha ao salvar portal no Firestore:", err);
-                if (typeof updateSyncBadge === "function") updateSyncBadge("Erro ao salvar — verifique regras do Firestore", false);
-            }
-        };
-
-        try {
-            const initialSnap = await getDoc(portalDocRef);
-            if (initialSnap.exists()) {
-                if (typeof applySharedSnapshot === "function") applySharedSnapshot(initialSnap.data());
-            } else if (typeof serializeSharedSnapshot === "function") {
-                await setDoc(portalDocRef, serializeSharedSnapshot());
-            }
-            firebaseReady = true;
-            if (typeof updateSyncBadge === "function") updateSyncBadge("Conectado — sincronização ativa", true);
-
-            onSnapshot(portalDocRef, (snap) => {
-                if (!snap.exists()) return;
-                if (typeof applySharedSnapshot === "function") applySharedSnapshot(snap.data());
-                if (typeof updateSyncBadge === "function") updateSyncBadge("Conectado — sincronização ativa", true);
-            }, (err) => {
-                console.error("Erro no listener do Firestore:", err);
-                if (typeof updateSyncBadge === "function") updateSyncBadge("Erro de leitura — verifique regras do Firestore", false);
-            });
-        } catch (err) {
-            console.error("Firebase não inicializou:", err);
-            firebaseReady = false;
-            if (typeof updateSyncBadge === "function") updateSyncBadge("Offline / Firebase não configurado", false);
-        }
-    </script>
 </body>
 </html>
-
-
