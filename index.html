@@ -166,7 +166,7 @@
                         <p class="text-purple-200/85">Cada jogador pode cadastrar até 4 fichas no total no sistema.</p>
                     </div>
                     <div class="p-4 rounded-xl bg-purple-950/60 border border-purple-800/60 space-y-1">
-                        <p class="font-bold text-amber-300"><i class="fa-solid fa-family mr-1"></i> Máx. 4 Filhos por Progenitor</p>
+                        <p class="font-bold text-amber-300"><i class="fa-solid fa-users mr-1"></i> Máx. 4 Filhos por Progenitor</p>
                         <p class="text-purple-200/85">Cada progenitor pode ter no máximo 4 filhos registrados.</p>
                     </div>
                     <div class="p-4 rounded-xl bg-purple-950/60 border border-purple-800/60 space-y-1">
@@ -633,7 +633,7 @@
             { id: "loc-19", category: "Ilha dos Perdidos", name: "O Fliperama Vodu do Dr. Facilier", desc: "Um sinistro fliperama subterrâneo de estética vodu, administrado pessoalmente pelo Dr. Facilier. Devido ao racionamento de recursos e à ausência de tecnologias recentes na Ilha, todas as máquinas e atrações funcionam por mecanismos manuais e engrenagens improvisadas, utilizando telas de galinheiro enferrujadas no lugar do vidro comum. As atrações mantêm um clima sombrio — com simulações de monstros marinhos devorando marujos e desafios de habilidade para batedores de carteira — e, como se trata do estabelecimento do Homem da Sombra, cada jogo é sutilmente adulterado para garantir que a casa sempre saia vitoriosa.", img: "https://ibb.co/S4BF3F5S" },
             { id: "loc-20", category: "Ilha dos Perdidos", name: "Enseada dos Piratas", desc: "O ponto de atracação do lendário navio Jolly Roger e o principal reduto da tripulação pirata liderada por Uma. A enseada é marcada por águas escuras, névoa constante e cais de madeira gasta. Nas profundezas ao redor da embarcação, nadam os perigosos crocodilos descendentes do histórico Tick-Tock Croc, que rondam o casco em busca de restos e tornam a aproximação de estranhos ao navio uma tarefa extremamente arriscada sem a permissão dos piratas.", img: "https://ibb.co/35X6VzB8" },
             { id: "loc-21", category: "Ilha dos Perdidos", name: "O Enrole e Pinte da Lady Tremaine", desc: "O decadente salão de beleza da Ilha dos Perdidos, pertencente a Lady Tremaine e administrado junto de suas filhas, Anastasia e Drizella. Montado com materiais sucateados, espelhos trincados e móveis velhos, o espaço tem como verdadeira força criativa a jovem Dizzy Tremaine. Embora seja tratada como serviçal e obrigada a varrer o chão e limpar a sujeira do salão, é Dizzy quem possui o autêntico talento artístico da família para criar cortes modernos, tinturas vibrantes e penteados ousados para os clientes.", img: "https://ibb.co/46fvNvM" },
-            { id: "loc-22", category: "Ilha dos Perdidos", name: "O Peixe com Batatas Fritas da Úrsula", desc: "Localizado nas docas da Ilha dos Perdidos, este restaurante rústico e agitado pertence à ex-bruxa do mar Úrsula, que comanda o negócio dos fundos enquanto assiste a novelas e lucra vendendo frutos do mar fritos. O ambiente tem um marcante aroma marinho e decoração pitoresca composta por tentáculos de papelão e lustres em formato de timão. Servindo refeições de qualidade duvidosa sob o lema inflexible 'Você vai aceitar do jeito que eu faço', o local é famoso por seus números musicais improvisados, fartura de bebidas e por ser o quartel-general oficial da gangue pirata de Uma, Harry Hook e Gil. Para encerrar o banquete e sair da mesa, os clientes precisam seguir a tradicional regra da casa: gritar bem alto a frase 'Chega, já acabei!'.", img: "https://ibb.co/SDC5NP8C" },
+            { id: "loc-22", category: "Ilha dos Perdidos", name: "O Peixe com Batatas Fritas da Úrsula", desc: "Localizado nas docas da Ilha dos Perdidos, este restaurante rústico e agitado pertence à ex-bruxa do mar Úrsula, que comanda o negócio dos fundos enquanto assiste a novelas e lucra vendendo frutos do mar fritos. O ambiente tem um marcante aroma marinho e decoração pitoresca composta por tentáculos de papelão e lustres em formato de timão. Servindo refeições de qualidade duvidosa sob o lema inflexible 'Você vai aceitar do jeito que eu faço', o local é famoso por seus números musicais improvisados, fartura de bebidas e por ser o quartel-general oficial da gangue pirata de Uma, Harry Hook e Gil. Para encerrar o banquete e sair da mesa, os clientes precisam seguir a traditional regra da casa: gritar bem alto a frase 'Chega, já acabei!'.", img: "https://ibb.co/SDC5NP8C" },
             { id: "loc-23", category: "Ilha dos Perdidos", name: "Loja de Bugigangas da Madame Mim", desc: "A Loja de Bugigangas da Madame Mim é um caos encantador de relíquias mágicas sem poder e tranqueiras excêntricas da Ilha dos Perdidos. Enquanto Auradon vê o lugar apenas como um depósito de lixo velho e poeirento descartado pelo reino, para os moradores da Ilha é onde a bruxa mais excêntrica do pedaço vende varinhas rachadas, caldeirões enferrujados, livros de feitiços mofados e poções falsas feitas de suco de repolho roxo.", img: "https://ibb.co/J4SbXMv" },
             ...CLUBS_LIST.map((c) => ({ id: c.id, category: "Clubes", name: c.name, desc: c.desc, img: DEFAULT_COVER, isClub: true }))
         ];
@@ -709,6 +709,9 @@
 
         function applySharedPayload(remoteData) {
             if (!remoteData || typeof remoteData !== "object") return;
+            const remoteTime = Number(remoteData.updatedAt || 0);
+            if (remoteTime < (state.updatedAt || 0)) return;
+
             state.canonClaims = remoteData.canonClaims && typeof remoteData.canonClaims === "object" ? remoteData.canonClaims : {};
             state.canonProfiles = remoteData.canonProfiles && typeof remoteData.canonProfiles === "object" ? remoteData.canonProfiles : {};
             state.dormitoryAssignments = {
@@ -720,7 +723,7 @@
             state.events = Array.isArray(remoteData.events) ? remoteData.events : [];
             state.doubts = Array.isArray(remoteData.doubts) && remoteData.doubts.length ? remoteData.doubts : state.doubts;
             state.bannedUsers = remoteData.bannedUsers && typeof remoteData.bannedUsers === "object" ? remoteData.bannedUsers : {};
-            state.updatedAt = Number(remoteData.updatedAt || Date.now());
+            state.updatedAt = remoteTime || Date.now();
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         }
 
@@ -820,18 +823,27 @@
             return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
 
-        function getImgBBId(url) {
+        function sanitizeUrl(url) {
             const clean = String(url || "").trim();
+            if (!clean) return "";
+            if (/^(https?:\/\/|\/)/i.test(clean)) {
+                return clean;
+            }
+            return "";
+        }
+
+        function getImgBBId(url) {
+            const clean = sanitizeUrl(url);
             if (!clean) return "";
             const match = clean.match(/^https?:\/\/(?:www\.)?(?:i\.)?ibb\.co(?:\.com)?\/([A-Za-z0-9_-]+)(?:\/[^/?#]+)?\/?$/i);
             return match ? match[1] : "";
         }
 
         function buildImgCandidates(url, fallbackUrl = DEFAULT_COVER) {
-            const clean = String(url || "").trim();
+            const clean = sanitizeUrl(url);
             const list = [];
             const push = (u) => {
-                const trimmed = String(u || "").trim();
+                const trimmed = sanitizeUrl(u);
                 if (trimmed && !list.includes(trimmed)) list.push(trimmed);
             };
             const isIbbPage = /^https?:\/\/(?:www\.)?ibb\.co(?:\.com)?\/([A-Za-z0-9_-]+)\/?$/i.test(clean);
@@ -848,7 +860,7 @@
             }
 
             if (fallbackUrl) {
-                const fbClean = String(fallbackUrl).trim();
+                const fbClean = sanitizeUrl(fallbackUrl);
                 const fbIsPage = /^https?:\/\/(?:www\.)?ibb\.co(?:\.com)?\/([A-Za-z0-9_-]+)\/?$/i.test(fbClean);
                 const fbId = getImgBBId(fbClean);
                 if (fbClean && !fbIsPage) push(fbClean);
@@ -1016,20 +1028,28 @@
             }
         }
 
+        function removeCharacterFromDormitory(characterName) {
+            if (!characterName || !state.dormitoryAssignments) return;
+            if (Array.isArray(state.dormitoryAssignments.girls)) {
+                state.dormitoryAssignments.girls = state.dormitoryAssignments.girls.filter(n => n !== characterName);
+            }
+            if (Array.isArray(state.dormitoryAssignments.boys)) {
+                state.dormitoryAssignments.boys = state.dormitoryAssignments.boys.filter(n => n !== characterName);
+            }
+        }
+
         function releaseCanonCharacter(charId) {
+            if (!state.isAdminUnlocked) {
+                showToast("Apenas administradores podem desocupar personagens canon.", "error");
+                return;
+            }
             const char = CANON_CHARACTERS.find((c) => c.id === charId);
             if (!char) return;
             delete state.canonClaims[charId];
             delete state.canonProfiles[charId];
 
-            if (state.dormitoryAssignments) {
-                if (Array.isArray(state.dormitoryAssignments.girls)) {
-                    state.dormitoryAssignments.girls = state.dormitoryAssignments.girls.filter((n) => n !== char.name);
-                }
-                if (Array.isArray(state.dormitoryAssignments.boys)) {
-                    state.dormitoryAssignments.boys = state.dormitoryAssignments.boys.filter((n) => n !== char.name);
-                }
-            }
+            removeCharacterFromDormitory(char.name);
+
             saveState();
             renderCanonGrid();
             renderActiveScene();
@@ -1118,6 +1138,7 @@
             if (label) label.textContent = unlocked ? "Modo Admin Ativo" : "Modo Jogador";
             renderAdminPanel();
             renderOcs();
+            renderCanonGrid();
         }
 
         function switchTab(tabName) {
@@ -1156,7 +1177,9 @@
             if (quickCount) quickCount.textContent = `${occupiedEntries.length} ocupado(s)`;
 
             if (quickPanel) {
-                if (occupiedEntries.length === 0) {
+                if (!state.isAdminUnlocked) {
+                    quickPanel.innerHTML = `<span class="text-xs text-purple-300/70 italic">Desbloqueie o Modo Admin para gerenciar personagens ocupados.</span>`;
+                } else if (occupiedEntries.length === 0) {
                     quickPanel.innerHTML = `<span class="text-xs text-purple-300/70 italic">Nenhum personagem canon está ocupado no momento.</span>`;
                 } else {
                     quickPanel.innerHTML = occupiedEntries.map(([idStr, c]) => {
@@ -1208,9 +1231,11 @@
                                 <button type="button" onclick="viewCanonFicha(${char.id})" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-purple-900 hover:bg-purple-800 text-amber-300 transition shadow flex items-center justify-center gap-1.5 border border-amber-400/30">
                                     <i class="fa-solid fa-id-card"></i> Ver Ficha do Canon
                                 </button>
-                                <button type="button" onclick="releaseCanonCharacter(${char.id})" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition shadow flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-unlock"></i> DESOCUPAR CANON (Deixar Vago)
-                                </button>
+                                ${state.isAdminUnlocked ? `
+                                    <button type="button" onclick="releaseCanonCharacter(${char.id})" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition shadow flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-unlock"></i> DESOCUPAR CANON (Deixar Vago)
+                                    </button>
+                                ` : ""}
                             </div>
                         ` : `
                             <button type="button" onclick="claimCanonCharacter(${char.id})" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 hover:brightness-110 transition shadow flex items-center justify-center gap-1.5">
@@ -1502,10 +1527,15 @@
         }
 
         function rejectOc(id) {
+            const oc = state.ocs.find((o) => o.id === id);
+            if (oc) {
+                removeCharacterFromDormitory(oc.name);
+            }
             state.ocs = state.ocs.filter((o) => o.id !== id);
             saveState();
             renderOcs();
             renderAdminPanel();
+            renderActiveScene();
             showToast("Ficha removida/recusada.", "info");
         }
 
